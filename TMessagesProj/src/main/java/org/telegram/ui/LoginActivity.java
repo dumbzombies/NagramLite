@@ -435,6 +435,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     private static final int menu_qr_login = 8;
     private static final int menu_passkey_login = 9;
     private static final int menu_passkey_qr = 10;
+    private static final int menu_device_spoof = 11;
 
     TLRPC.TL_auth_exportLoginToken exportLoginTokenRequest = null;
     AlertDialog exportLoginTokenProgress = null;
@@ -855,6 +856,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 .setContentDescription(LocaleController.getString(R.string.CustomApi));
         menu.addSubItem(menu_custom_dc, R.drawable.msg_retry, LocaleController.getString(R.string.CustomBackend))
                 .setContentDescription(LocaleController.getString(R.string.CustomBackend));
+        menu.addSubItem(menu_device_spoof, R.drawable.baseline_devices_other_24, "Device Spoof")
+                .setContentDescription("Device Spoof");
 
         menu.setOnClickListener(v -> {
             menu.toggleSubMenu();
@@ -914,6 +917,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
             } else if (id == menu_custom_api) {
                 doCustomApi();
+            } else if (id == menu_device_spoof) {
+                doDeviceSpoof();
             }
         });
         menu.setContentDescription(LocaleController.getString(R.string.items_other));
@@ -10816,6 +10821,38 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         } else {
             onAuthSuccess((TLRPC.TL_auth_authorization) authorization);
         }
+    }
+
+    public void doDeviceSpoof() {
+        BottomBuilder builder = new BottomBuilder(getParentActivity());
+        builder.addTitle("Device Spoof",
+                true,
+                "Give each account slot its own device_model / system_version, so multiple accounts on this phone do not advertise an identical device fingerprint. Takes effect after restart.");
+        builder.addCheckItem("Enable per-account device spoof",
+                tw.nekomimi.nekogram.devicespoof.DeviceSpoof.isEnabled(),
+                true,
+                null,
+                (cell, isChecked) -> {
+                    tw.nekomimi.nekogram.devicespoof.DeviceSpoof.setEnabled(isChecked);
+                    cell.setChecked(isChecked);
+                    return kotlin.Unit.INSTANCE;
+                });
+        final int acc = currentAccount;
+        builder.addItem("Randomize identity for account " + (acc + 1) + "\n" +
+                        tw.nekomimi.nekogram.devicespoof.DeviceSpoof.describe(acc),
+                0,
+                false,
+                (cell) -> {
+                    tw.nekomimi.nekogram.devicespoof.DeviceSpoof.randomize(acc);
+                    cell.setText("Randomize identity for account " + (acc + 1) + "\n" +
+                            tw.nekomimi.nekogram.devicespoof.DeviceSpoof.describe(acc));
+                    return kotlin.Unit.INSTANCE;
+                });
+        builder.addButton("Restart app", false, false, (it) -> {
+            AppRestartHelper.triggerRebirth();
+            return kotlin.Unit.INSTANCE;
+        });
+        builder.show();
     }
 
     public void doCustomApi() {

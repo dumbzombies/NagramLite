@@ -278,6 +278,10 @@ public class ConnectionsManager extends BaseController {
         if (systemVersion.trim().length() == 0) {
             systemVersion = "SDK Unknown";
         }
+        // NagramLite: per-account device identity override.
+        deviceModel = tw.nekomimi.nekogram.devicespoof.DeviceSpoof.deviceModel(currentAccount, deviceModel);
+        systemVersion = tw.nekomimi.nekogram.devicespoof.DeviceSpoof.systemVersion(currentAccount, systemVersion);
+        appVersion = tw.nekomimi.nekogram.devicespoof.DeviceSpoof.appVersion(currentAccount, appVersion);
         getUserConfig().loadConfig();
         String pushString = getRegId();
         String fingerprint = AndroidUtilities.getCertificateSHA256Fingerprint();
