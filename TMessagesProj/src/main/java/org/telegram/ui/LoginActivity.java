@@ -10845,7 +10845,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 (cell) -> {
                     tw.nekomimi.nekogram.devicespoof.DeviceSpoof.randomize(acc);
                     cell.setText("Randomize identity for account " + (acc + 1) + "\n" +
-                            tw.nekomimi.nekogram.devicespoof.DeviceSpoof.describe(acc));
+                            tw.nekomimi.nekogram.devicespoof.DeviceSpoof.describe(acc), false);
                     return kotlin.Unit.INSTANCE;
                 });
         builder.addButton("Restart app", false, false, (it) -> {
